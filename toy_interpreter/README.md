@@ -150,4 +150,49 @@ message, and the output of each example program. All of them pass.
 - **A missing symbol broke assignment.** Running `n = 5` gave "Unexpected character:
   =" because `=` was missing from the tokenizer's list of known symbols. The
   tokenizer rejects anything it does not recognize before the rest of the program
-  runs, so a single missing character in
+  runs, so a single missing character in one list broke every assignment. Adding it
+  fixed the problem and taught me how strictly the stages depend on each other.
+- **Order of operations.** `2 + 3 * 4` must give 14, not 20. I solved it with a
+  list of priority levels: for each level, scan the operators, calculate one, and
+  collapse `left op right` into a single token. After a collapse the list gets
+  shorter, so the scan position must not move forward, or an operator gets skipped.
+- **Minus: subtract or negative?** In `5 - 3` the `-` subtracts, but in `2 * -3` it
+  makes a number negative. The rule I used: a `-` is a negative sign if it is the
+  first token or comes right after another operator. I process the tokens from the
+  end backward so that `- - 5` correctly becomes 5.
+- **Two-character operators.** If the tokenizer checks single characters first, `<=`
+  gets split into `<` and `=`. The two-character check has to come first.
+- **Nested blocks and `else`.** Finding the `}` that matches a `{` is harder when
+  blocks sit inside blocks. I count depth: a line starting with `}` lowers it, a line
+  ending with `{` raises it, and the block ends when it returns to zero. The line
+  `} else {` does both, so it correctly closes the `if` part and opens the `else` part.
+- **Error line numbers.** A `while` inside an `if` means an error can bubble up
+  through several levels, and the first version could add the line number more than
+  once. Now an error that already starts with "Line" is passed up unchanged.
+- **Infinite loops.** `while 1 == 1 { }` would run forever. A counter now stops any
+  loop after 100,000 passes.
+
+## What I built vs. what Python provides
+
+I wrote the tokenizer, order of operations, parentheses, negative numbers,
+variable lookup, block matching, and error handling myself. I rely on Python for
+the actual arithmetic, converting text to numbers (`float`), and data structures
+like lists and dictionaries, the same way any interpreter relies on its host
+language.
+
+## Limitations
+
+- No functions yet.
+- No `else if`, `and`, `or`, or `not`.
+- No user input.
+- Numbers are all floats, so very large or very precise values can lose accuracy.
+- Comments must be on their own line.
+
+## Ideas for next steps
+
+- [ ] `else if`
+- [ ] `and`, `or`, `not`
+- [ ] A `for` loop
+- [ ] Reading input from the user
+- [ ] Functions with parameters and their own scope
+- [ ] Replace the token-list approach with a parse tree
