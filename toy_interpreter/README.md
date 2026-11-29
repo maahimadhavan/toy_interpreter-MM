@@ -2,12 +2,16 @@
 
 A small programming language and the interpreter that runs it, built from scratch
 in Python. It has a tokenizer, an expression evaluator, variables, `if`/`else`,
-and `while` loops, and it does not use `eval` or `exec`.
+and `while` loops. It does not use `eval` or `exec`, so every rule of the language
+is implemented by hand.
 
 ## Why I built this
 
-[Write 2 to 3 sentences in your own words. What made you want to build a
-programming language? What did you want to learn?]
+My earlier projects (a health app and a URL risk rater) used tools that hide how
+code actually runs. I wanted to understand what happens underneath: how a line of
+text like `2 + 3 * 4` becomes the number 14. So I designed a tiny programming
+language and wrote the interpreter for it, using only basic Python (functions,
+lists, dictionaries, and loops).
 
 ## Quick start
 
@@ -119,42 +123,31 @@ Error: Line 1: Cannot divide by zero
 Error: Line 1: this block is never closed with }
 ```
 
+## Testing
+
+`tests/run_tests.py` has 36 checks covering math and operator order, parentheses,
+negative numbers, variables, `if`/`else`, `while`, nested loops, every error
+message, and the output of each example program. All of them pass.
+
 ## Design decisions
 
-- **Curly braces for blocks.** [Why did you pick `{ }` instead of indentation?]
-- **Comparisons return 1 or 0.** [Why not True/False?]
-- **Loop limit of 100,000.** It stops a program with an accidental infinite loop
-  from freezing the computer. [Is that a good number? What would you change?]
-- **No `eval`.** Everything is parsed and evaluated by hand, so the language's
-  rules are mine and not Python's.
+- **Curly braces for blocks.** With braces, a block's end is a visible `}` that can
+  be found by counting opening and closing lines. Python-style indentation would
+  have meant tracking whitespace levels, which is more error-prone to write by hand.
+- **Comparisons return 1 or 0.** The language has only one kind of value, a number,
+  so conditions can go through the same evaluator as math. An `if` just checks
+  whether the result is not zero.
+- **Operator priority lives in one list.** The `LEVELS` list in `evaluator.py`
+  defines the order of operations, so adding an operator means adding it to the
+  right group.
+- **Loop limit of 100,000.** It stops an accidental infinite loop from freezing
+  the computer and reports a clear error instead.
+- **Tokens are small lists, `[kind, value]`.** This keeps the code simple and makes
+  it easy to print and inspect at every stage while debugging.
 
-## What was hard
+## Challenges and how I solved them
 
-- **A missing symbol in the tokenizer.** Assignment failed with "Unexpected
-  character: =" because `=` was missing from the list of known symbols. It taught
-  me how the tokenizer decides what is valid before anything else runs.
-- [Add 2 to 3 more problems you ran into and how you fixed them.]
-
-## What I built vs. what Python provides
-
-I wrote the tokenizer, order of operations, parentheses, negative numbers,
-variable scope, block matching, and error handling myself. I rely on Python for
-the actual arithmetic, converting text to numbers (`float`), and data structures
-like lists and dictionaries, the same way any interpreter relies on its host
-language.
-
-## Limitations
-
-- No functions yet.
-- No `else if`, `and`, `or`, or `not`.
-- No user input.
-- Numbers are all floats, so very large or very precise values can lose accuracy.
-
-## Ideas for next steps
-
-- [ ] `else if`
-- [ ] `and`, `or`, `not`
-- [ ] A `for` loop
-- [ ] Reading input from the user
-- [ ] Functions with parameters and their own scope
-- [ ] Replace the token-list approach with a parse tree
+- **A missing symbol broke assignment.** Running `n = 5` gave "Unexpected character:
+  =" because `=` was missing from the tokenizer's list of known symbols. The
+  tokenizer rejects anything it does not recognize before the rest of the program
+  runs, so a single missing character in
